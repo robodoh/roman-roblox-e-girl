@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roman Comments</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #000;
+      overflow: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top left, rgba(255, 0, 128, 0.18), transparent 24%),
+                  radial-gradient(circle at bottom right, rgba(0, 255, 255, 0.14), transparent 20%),
+                  #050005;
+      animation: pulseBg 1.2s linear infinite;
+      color: #fff;
+    }
+
+    @keyframes pulseBg {
+      0%, 100% { filter: brightness(1); }
+      25% { filter: brightness(1.8); }
+      50% { filter: brightness(0.75); }
+      75% { filter: brightness(1.35); }
+    }
+
+    .wrapper {
+      width: min(96vw, 56rem);
+      padding: 2rem;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 2rem;
+      box-shadow: 0 0 45px rgba(255, 0, 255, 0.06);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 4vw, 4rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 25px rgba(255, 255, 255, 0.18);
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 0.5rem;
+    }
+
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 9rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tab:hover,
+    .tab:focus-visible {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .tab.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .description {
+      margin: 1.5rem 0 2rem;
+      color: rgba(255, 255, 255, 0.68);
+      line-height: 1.8;
+      max-width: 42rem;
+    }
+
+    .comment-form {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .input-group {
+      display: grid;
+      gap: 0.55rem;
+      text-align: left;
+    }
+
+    .input-group label {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .input-group input,
+    .input-group select,
+    .input-group textarea {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      padding: 0.95rem 1rem;
+      border-radius: 1rem;
+      font: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-group input:focus,
+    .input-group select:focus,
+    .input-group textarea:focus {
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
+    }
+
+    .comment-form textarea {
+      min-height: 7rem;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .submit-btn {
+      padding: 0.95rem 1.25rem;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ff00ff, #00ffff);
+      color: #050005;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .submit-btn:hover,
+    .submit-btn:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 40px rgba(255, 0, 255, 0.18);
+    }
+
+    .comments-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .comment-card {
+      padding: 1.3rem;
+      border-radius: 1.45rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+    }
+
+    .comment-card strong {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .comment-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 0.95rem;
+    }
+
+    .comment-body {
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    .rating-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 3.5rem;
+      padding: 0.42rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .note {
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .small-link {
+      color: rgba(255, 255, 255, 0.82);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <h1>Roman Faces</h1>
+      <div class="tabs">
+        <a class="tab" href="index.html">Home</a>
+        <a class="tab active" href="comments.html">Comments</a>
+      </div>
+    </div>
+
+    <p class="description">Leave a comment on Roman's faces and give a rating from 1 to 10. This section is designed to highlight your reactions and show off a quick gallery of fan feedback.</p>
+
+    <form class="comment-form" id="comment-form">
+      <div class="input-group">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" placeholder="e.g. Roman fan" required />
+      </div>
+      <div class="input-group">
+        <label for="rating">Rating</label>
+        <select id="rating" name="rating" required>
+          <option value="">Select a rating</option>
+          <option value="10">10 - Perfect</option>
+          <option value="9">9</option>
+          <option value="8">8</option>
+          <option value="7">7</option>
+          <option value="6">6</option>
+          <option value="5">5</option>
+          <option value="4">4</option>
+          <option value="3">3</option>
+          <option value="2">2</option>
+          <option value="1">1 - Needs work</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="comment">Comment</label>
+        <textarea id="comment" name="comment" placeholder="What do you think of his look?" required></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="submit-btn">Post comment</button>
+      </div>
+    </form>
+
+    <section class="comments-list" id="comments-list">
+      <div class="comment-card">
+        <div class="comment-meta">
+          <strong>A fan</strong>
+          <span class="rating-pill">8/10</span>
+        </div>
+        <p class="comment-body">Looks fire, the lighting and energy are on point.</p>
+      </div>
+    </section>
+
+    <p class="note">Comments are stored locally in your browser only and will remain here until the page is refreshed.</p>
+  </div>
+
+  <script>
+    const form = document.getElementById('comment-form');
+    const commentsList = document.getElementById('comments-list');
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = form.name.value.trim();
+      const rating = form.rating.value;
+      const comment = form.comment.value.trim();
+
+      if (!name || !rating || !comment) return;
+
+      const card = document.createElement('article');
+      card.className = 'comment-card';
+      card.innerHTML = `
+        <div class="comment-meta">
+          <strong>${name}</strong>
+          <span class="rating-pill">${rating}/10</span>
+        </div>
+        <p class="comment-body">${comment.replace(/\n/g, '<br>')}</p>
+      `;
+
+      commentsList.prepend(card);
+      form.reset();
+    });
+  </script>
+</body>
+</html>

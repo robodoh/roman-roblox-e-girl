@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Ratings - Pick & Choose</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #000;
+      overflow: hidden;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top left, rgba(255, 0, 128, 0.18), transparent 24%),
+                  radial-gradient(circle at bottom right, rgba(0, 255, 255, 0.14), transparent 20%),
+                  #000;
+      animation: pulseBg 1.2s linear infinite;
+      color: #fff;
+      padding: 2rem 1rem;
+    }
+
+    @keyframes pulseBg {
+      0%, 100% { filter: brightness(1); }
+      25% { filter: brightness(1.8); }
+      50% { filter: brightness(0.75); }
+      75% { filter: brightness(1.35); }
+    }
+
+    .wrapper {
+      max-width: 90rem;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .title {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin: 0 0 0.5rem;
+      animation: glowText 0.12s ease-in-out infinite alternate;
+      background: linear-gradient(90deg, #ff00ff, #00ffff, #ffffff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    @keyframes glowText {
+      from {
+        text-shadow:
+          0 0 10px rgba(255, 0, 255, 0.35),
+          0 0 20px rgba(0, 255, 255, 0.25);
+      }
+      to {
+        text-shadow:
+          0 0 35px rgba(255, 0, 255, 0.95),
+          0 0 55px rgba(0, 255, 255, 0.85);
+      }
+    }
+
+    .subtitle {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .photo-card {
+      position: relative;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 1.5rem;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(255, 0, 255, 0.4);
+      box-shadow: 0 0 30px rgba(255, 0, 255, 0.2);
+    }
+
+    .photo-image {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-info {
+      padding: 1.5rem;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .photo-number {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .rating-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      gap: 1rem;
+    }
+
+    .stars {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .star {
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: brightness(0.6);
+    }
+
+    .star:hover,
+    .star.active {
+      filter: brightness(1);
+      transform: scale(1.2);
+    }
+
+    .vote-count {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 600;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid transparent;
+    }
+
+    .btn-thumbs-up {
+      background: rgba(0, 255, 0, 0.2);
+      color: #00ff00;
+      border-color: rgba(0, 255, 0, 0.3);
+    }
+
+    .btn-thumbs-up:hover {
+      background: rgba(0, 255, 0, 0.35);
+      border-color: rgba(0, 255, 0, 0.6);
+      transform: scale(1.05);
+    }
+
+    .btn-thumbs-down {
+      background: rgba(255, 0, 0, 0.2);
+      color: #ff6b6b;
+      border-color: rgba(255, 0, 0, 0.3);
+    }
+
+    .btn-thumbs-down:hover {
+      background: rgba(255, 0, 0, 0.35);
+      border-color: rgba(255, 0, 0, 0.6);
+      transform: scale(1.05);
+    }
+
+    .btn-vote-count {
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .stats-section {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .stats-title {
+      font-size: 1.5rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .leaderboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .leaderboard-item {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1.5rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .leaderboard-rank {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ff00ff, #00ffff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .leaderboard-label {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+
+    .leaderboard-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    @media (max-width: 768px) {
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <h1 class="title">Pick & Rate</h1>
+      <p class="subtitle">Vote on your favorite photos</p>
+    </div>
+
+    <div class="gallery" id="gallery">
+      <!-- Photos will be dynamically added here -->
+    </div>
+
+    <div class="stats-section">
+      <h2 class="stats-title">📊 Leaderboard</h2>
+      <div class="leaderboard" id="leaderboard">
+        <div class="leaderboard-item">
+          <div class="leaderboard-label">Most Liked</div>
+          <div class="leaderboard-rank" id="topLiked">-</div>
+          <div class="leaderboard-label">Photo</div>
+        </div>
+        <div class="leaderboard-item">
+          <div class="leaderboard-label">Highest Rating</div>
+          <div class="leaderboard-rank" id="topRated">-</div>
+          <div class="leaderboard-label">Photo</div>
+        </div>
+        <div class="leaderboard-item">
+          <div class="leaderboard-label">Total Votes</div>
+          <div class="leaderboard-value" id="totalVotes">0</div>
+          <div class="leaderboard-label">Votes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Photo data - you can add your image URLs here
+    const photos = [
+      {
+        id: 1,
+        title: 'Photo 1',
+        url: 'https://via.placeholder.com/400?text=Photo+1',
+        rating: 0,
+        likes: 0,
+        dislikes: 0,
+      },
+      {
+        id: 2,
+        title: 'Photo 2',
+        url: 'https://via.placeholder.com/400?text=Photo+2',
+        rating: 0,
+        likes: 0,
+        dislikes: 0,
+      },
+      {
+        id: 3,
+        title: 'Photo 3',
+        url: 'https://via.placeholder.com/400?text=Photo+3',
+        rating: 0,
+        likes: 0,
+        dislikes: 0,
+      },
+      {
+        id: 4,
+        title: 'Photo 4',
+        url: 'https://via.placeholder.com/400?text=Photo+4',
+        rating: 0,
+        likes: 0,
+        dislikes: 0,
+      },
+      {
+        id: 5,
+        title: 'Photo 5',
+        url: 'https://via.placeholder.com/400?text=Photo+5',
+        rating: 0,
+        likes: 0,
+        dislikes: 0,
+      },
+      {
+        id: 6,
+        title: 'Photo 6',
+        url: 'https://via.placeholder.com/400?text=Photo+6',
+        rating: 0,
+        likes: 0,
+        dislikes: 0,
+      },
+    ];
+
+    // Load data from localStorage
+    function loadData() {
+      const saved = localStorage.getItem('photoRatings');
+      if (saved) {
+        const saved_photos = JSON.parse(saved);
+        photos.forEach((photo, i) => {
+          if (saved_photos[i]) {
+            photo.rating = saved_photos[i].rating || 0;
+            photo.likes = saved_photos[i].likes || 0;
+            photo.dislikes = saved_photos[i].dislikes || 0;
+          }
+        });
+      }
+    }
+
+    // Save data to localStorage
+    function saveData() {
+      localStorage.setItem('photoRatings', JSON.stringify(photos));
+    }
+
+    // Render gallery
+    function renderGallery() {
+      const gallery = document.getElementById('gallery');
+      gallery.innerHTML = photos.map((photo, index) => {
+        const avgRating = photo.rating;
+        const fullStars = Math.round(avgRating);
+        
+        return `
+          <div class="photo-card">
+            <img src="${photo.url}" alt="${photo.title}" class="photo-image" />
+            <div class="photo-info">
+              <div class="photo-number">Photo ${index + 1}</div>
+              
+              <div class="rating-display">
+                <div class="stars" data-photo-id="${photo.id}">
+                  ${[1, 2, 3, 4, 5].map(star => `
+                    <span class="star ${star <= fullStars ? 'active' : ''}" 
+                          data-rating="${star}"
+                          style="cursor: pointer;">
+                      ★
+                    </span>
+                  `).join('')}
+                </div>
+                <div class="vote-count">${fullStars}/5</div>
+              </div>
+
+              <div class="button-group">
+                <button class="btn btn-thumbs-up" data-photo-id="${photo.id}" data-action="like">
+                  👍
+                </button>
+                <button class="btn btn-thumbs-down" data-photo-id="${photo.id}" data-action="dislike">
+                  👎
+                </button>
+              </div>
+              <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                <div class="btn-vote-count">👍 ${photo.likes}</div>
+                <div class="btn-vote-count">👎 ${photo.dislikes}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Add event listeners
+      document.querySelectorAll('.star').forEach(star => {
+        star.addEventListener('click', (e) => {
+          const photoId = parseInt(e.target.parentElement.dataset.photoId);
+          const rating = parseInt(e.target.dataset.rating);
+          const photo = photos.find(p => p.id === photoId);
+          photo.rating = rating;
+          saveData();
+          renderGallery();
+          updateLeaderboard();
+        });
+      });
+
+      document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const photoId = parseInt(e.target.dataset.photoId);
+          const action = e.target.dataset.action;
+          const photo = photos.find(p => p.id === photoId);
+          
+          if (action === 'like') {
+            photo.likes++;
+          } else {
+            photo.dislikes++;
+          }
+          
+          saveData();
+          renderGallery();
+          updateLeaderboard();
+        });
+      });
+    }
+
+    // Update leaderboard
+    function updateLeaderboard() {
+      const topLiked = photos.reduce((max, p) => p.likes > max.likes ? p : max);
+      const topRated = photos.reduce((max, p) => p.rating > max.rating ? p : max);
+      const totalVotes = photos.reduce((sum, p) => sum + p.likes + p.dislikes, 0);
+
+      document.getElementById('topLiked').textContent = topLiked.likes || '0';
+      document.getElementById('topRated').textContent = topRated.rating || '0';
+      document.getElementById('totalVotes').textContent = totalVotes;
+    }
+
+    // Initialize
+    loadData();
+    renderGallery();
+    updateLeaderboard();
+  </script>
+</body>
+</html>
